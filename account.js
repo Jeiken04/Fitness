@@ -10,7 +10,13 @@
  function save(value){session=value; try{if(value)localStorage.setItem(storage,JSON.stringify(value));else localStorage.removeItem(storage);}catch{status.textContent='Browser storage unavailable; session may not persist.';}}
  async function request(path,method='GET',body,token){
   const res=await fetch(base+path,{method,headers:{apikey:key,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},...(body?{body:JSON.stringify(body)}:{}),cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(15000)});
-  const data=await res.json(); if(!res.ok)throw new Error(data.msg||data.message||data.error_description||'Request failed ('+res.status+')'); return data;
+  const raw=await res.text();
+  let data={};
+  if(raw.trim()){
+   try{data=JSON.parse(raw)??{};}catch{throw new Error(res.ok?'Invalid authentication response.':'Request failed ('+res.status+')');}
+  }
+  if(!res.ok)throw new Error(data.msg||data.message||data.error_description||'Request failed ('+res.status+')');
+  return data;
  }
  function render(){ $('accountGuest').hidden=!!session; $('accountMember').hidden=!session; $('accountRecovery').hidden=!recovery; $('accountEmailDisplay').textContent=session?.user?.email||'Account session'; $('accountNameDisplay').textContent=session?.user?.user_metadata?.display_name||''; $('accountProfile').hidden=!verified||recovery; $('accountName').value=session?.user?.user_metadata?.display_name||''; }
  async function run(fn){if(busy)return;busy=true; $('accountCard').querySelectorAll('button').forEach(b=>b.disabled=true);try{await fn();}catch(e){status.textContent=e.message||'Account request failed.';}finally{busy=false;render();$('accountCard').querySelectorAll('button').forEach(b=>b.disabled=false);}}
