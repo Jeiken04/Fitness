@@ -15,7 +15,7 @@
    if (!response.ok) throw new Error('HTTP ' + response.status);
    const rows = await response.json();
    if (!Array.isArray(rows) || rows.length !== 1 || rows[0].schema_version !== 1) throw new Error('Unexpected schema response');
-   status.textContent = 'Connected — foundation schema v1. Personal data sync is disabled.';
+   status.textContent = 'Connected — foundation schema v1. Manual sync is available separately after migration 002.';
   } catch (error) {
    status.textContent = 'Connection check failed. Verify SQL setup, internet access and Data API settings. (' + (error.name === 'AbortError' ? 'Timeout' : error.message) + ')';
   } finally { clearTimeout(timeout); button.disabled = false; }

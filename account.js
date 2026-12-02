@@ -26,10 +26,17 @@
  $('accountRegister').onclick=()=>{if(!form.reportValidity())return;run(async()=>{const data=await request('/signup?redirect_to='+encodeURIComponent(redirect),'POST',credentials());form.reset();if(data.access_token){save(data);await validate();status.textContent='Account created.';}else status.textContent='Check your email for a confirmation link if registration is available.';});};
  $('accountReset').onclick=()=>{if(!$('accountEmail').reportValidity())return;run(async()=>{await request('/recover?redirect_to='+encodeURIComponent(redirect),'POST',{email:$('accountEmail').value.trim()});status.textContent='If the account exists, check your email for a reset link.';});};
  $('accountLogout').onclick=()=>run(async()=>{if(session){await validate();await request('/logout?scope=local','POST',null,session.access_token);}save(null);verified=false;recovery=false;status.textContent='Signed out. Local fitness records remain on this device.';});
- $('accountLocalLogout').onclick=()=>{save(null);verified=false;recovery=false;render();status.textContent='Local session cleared. Server session was not revoked.';};
+ $('accountLocalLogout').onclick=()=>{if(busy)return;save(null);verified=false;recovery=false;render();status.textContent='Local session cleared. Server session was not revoked.';};
  $('accountRecovery').addEventListener('submit',e=>{e.preventDefault();run(async()=>{await validate();await request('/user','PUT',{password:$('accountNewPassword').value},session.access_token);$('accountRecovery').reset();recovery=false;status.textContent='Password updated.';});});
  $('accountProfile').addEventListener('submit',e=>{e.preventDefault();run(async()=>{await validate();const user=await request('/user','PUT',{data:{display_name:$('accountName').value.trim()}},session.access_token);save({...session,user});status.textContent='Profile saved.';});});
  const params=new URLSearchParams(location.hash.slice(1));
  if(params.has('access_token')||params.has('error_description')){history.replaceState(null,'',location.pathname+location.search);if(params.has('access_token')&&params.has('refresh_token')){recovery=params.get('type')==='recovery';save({access_token:params.get('access_token'),refresh_token:params.get('refresh_token'),expires_at:Date.now()/1000+Number(params.get('expires_in')||0)});if(recovery)document.querySelector('[data-tab="settings"]')?.click();}else status.textContent=params.get('error_description')||'Invalid account link.';}else{try{session=JSON.parse(localStorage.getItem(storage)||'null');}catch{session=null;}}
+ // Serialize sync operations with authentication; never expose refresh tokens.
+ window.DailyFormWithAccount=async function(fn){
+  if(busy||!session||recovery)throw Error('Sign in and finish any account operation first.');
+  busy=true;const buttons=$('accountCard').querySelectorAll('button');buttons.forEach(b=>b.disabled=true);
+  try{await validate();if(!verified||!session.user?.id)throw Error('Account not verified.');return await fn({id:session.user.id,email:session.user.email,token:session.access_token});}
+  finally{busy=false;render();buttons.forEach(b=>b.disabled=false);}
+ };
  render();if(session)run(async()=>{await validate();status.textContent=recovery?'Enter your new password.':'Signed in. Fitness records remain local.';});
 })();
