@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id);if(!$('studioStart'))return;
-const KEY='dailyform-boxing-studio-v1';let state={sessions:[],history:[]};try{const parsed=JSON.parse(localStorage.getItem(KEY)||'{}');if(parsed&&typeof parsed==='object'){state.sessions=Array.isArray(parsed.sessions)?parsed.sessions:[];state.history=Array.isArray(parsed.history)?parsed.history:[]}}catch{}
-const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch{$('studioFeedback').textContent='Storage full or unavailable. Export a backup and free space.';return false}};
+const KEY='dailyform-boxing-studio-v1';let state={sessions:[],history:[]};try{const parsed=JSON.parse(DailyFormStorage.getItem(KEY)||'{}');if(parsed&&typeof parsed==='object'){state.sessions=Array.isArray(parsed.sessions)?parsed.sessions:[];state.history=Array.isArray(parsed.history)?parsed.history:[]}}catch{}
+const persist=()=>{try{DailyFormStorage.setItem(KEY,JSON.stringify(state));return true}catch{$('studioFeedback').textContent='Storage full or unavailable. Export a backup and free space.';return false}};
 const number=(id,min,max)=>{const n=Number($(id).value);if(!Number.isFinite(n))throw Error('Enter valid numeric settings.');return Math.min(max,Math.max(min,Math.round(n)))};
 const readForm=()=>{const name=$('studioName').value.trim().slice(0,70);if(!name)throw Error('Enter a session name.');const rounds=number('studioRounds',1,30),work=number('studioWork',10,1800),rest=number('studioRest',0,600),warmup=number('studioWarmup',0,300);const drills=$('studioDrills').value.split('\n').map(x=>x.trim().slice(0,120)).filter(Boolean).slice(0,30);if(!drills.length)throw Error('Add at least one round drill.');return{name,rounds,work,rest,warmup,drills}};
 const safeText=(id,text)=>{if($(id).textContent!==text)$(id).textContent=text};let selectedId='';

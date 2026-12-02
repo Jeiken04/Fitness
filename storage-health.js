@@ -6,8 +6,8 @@ button.addEventListener('click',async()=>{
  button.disabled=true;results.replaceChildren();let failures=[],count=0,bytes=0;
  try{
   const probe='dailyform-health-probe-'+Date.now();
-  try{localStorage.setItem(probe,'ok');if(localStorage.getItem(probe)!=='ok')throw Error('Read-back failed');}catch(e){failures.push('Storage write test failed: '+e.message)}finally{try{localStorage.removeItem(probe)}catch{}}
-  for(const key of keys){let raw;try{raw=localStorage.getItem(key)}catch(e){failures.push('Cannot read '+key);continue}if(raw===null)continue;count++;bytes+=new Blob([raw]).size;try{JSON.parse(raw)}catch{failures.push('Invalid JSON: '+key)}}
+  try{DailyFormStorage.setItem(probe,'ok');if(DailyFormStorage.getItem(probe)!=='ok')throw Error('Read-back failed');}catch(e){failures.push('Storage write test failed: '+e.message)}finally{try{DailyFormStorage.removeItem(probe)}catch{}}
+  for(const key of keys){let raw;try{raw=DailyFormStorage.getItem(key)}catch(e){failures.push('Cannot read '+key);continue}if(raw===null)continue;count++;bytes+=new Blob([raw]).size;try{JSON.parse(raw)}catch{failures.push('Invalid JSON: '+key)}}
   const summary=document.createElement('p');summary.textContent=count+' saved data categories checked · '+(bytes/1024).toFixed(1)+' KB stored · '+failures.length+' issue(s)';results.append(summary);
   if(failures.length){const list=document.createElement('ul');for(const issue of failures){const li=document.createElement('li');li.textContent=issue;list.append(li)}results.append(list);status.textContent='Storage check found issues. Export a backup before making changes.'}
   else status.textContent='Storage check passed. Existing records were not changed.';

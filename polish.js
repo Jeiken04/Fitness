@@ -6,8 +6,8 @@ const text=(id,value)=>{const el=$(id);if(el.textContent!==value)el.textContent=
 const PREF_KEY='dailyform-timer-preferences-v1';
 const DRAFT_KEY='dailyform-exercise-drafts-v1';
 const fields=['exerciseType','exerciseName','exerciseSets','exerciseReps','exerciseWeight'];
-const read=(key,fallback)=>{try{const v=JSON.parse(localStorage.getItem(key)||'null');return v&&typeof v==='object'?v:fallback}catch{return fallback}};
-const write=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true}catch{return false}};
+const read=(key,fallback)=>{try{const v=JSON.parse(DailyFormStorage.getItem(key)||'null');return v&&typeof v==='object'?v:fallback}catch{return fallback}};
+const write=(key,value)=>{try{DailyFormStorage.setItem(key,JSON.stringify(value));return true}catch{return false}};
 const prefs=read(PREF_KEY,{sound:true,vibrate:true});
 $('timerSound').checked=prefs.sound!==false;
 $('timerVibrate').checked=prefs.vibrate!==false;

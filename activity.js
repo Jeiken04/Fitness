@@ -3,7 +3,7 @@
 const KEY='dailyform-watch-activity-v1';const $=id=>document.getElementById(id);
 const fmt=n=>Math.round(n||0).toLocaleString();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function read(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch{return null}}
+function read(){try{return JSON.parse(DailyFormStorage.getItem(KEY)||'null')}catch{return null}}
 function status(s){$('watchFeedback').textContent=s}
 function dateKey(s){const m=String(s||'').match(/^(\d{4}-\d\d-\d\d)/);return m?m[1]:null}
 function attrs(tag){const out={};for(const m of tag.matchAll(/([A-Za-z][\w]*)\s*=\s*(["'])(.*?)\2/g))out[m[1]]=m[3];return out}
@@ -54,6 +54,6 @@ function render(){const data=read();const days=data?.days||{};const keys=Object.
  $('watchWorkouts').innerHTML=data?.workouts?.length?data.workouts.slice(0,50).map(w=>`<div class="phase-panel"><strong>${esc(w.type.replace(/([a-z])([A-Z])/g,'$1 $2'))}</strong> · ${esc(w.day)}<p class="helper">${fmt(w.minutes)} min · ${fmt(w.energy)} kcal (if recorded)</p></div>`).join(''):'<p class="helper">No imported workouts yet.</p>';
 }
 $('watchImport').addEventListener('click',async()=>{const file=$('watchImportFile').files?.[0];if(!file){status('Select a ZIP or export.xml file first.');return}if(file.size>600*1024*1024){status('File exceeds the 600 MB ZIP limit. Extract export.xml or use a smaller export.');return}
- $('watchImport').disabled=true;status('Reading Apple Health export locally… this may take a moment.');await new Promise(r=>setTimeout(r,30));try{const xml=/\.zip$/i.test(file.name)?await unzip(file):await file.text();const data=aggregate(xml);const json=JSON.stringify(data);try{localStorage.setItem(KEY,json)}catch{throw Error('Not enough browser storage for this export. Existing watch data was not changed.')} $('watchDay').value='';render();status(`Imported ${fmt(data.count)} supported records. Previous watch import replaced; manual DailyForm workouts unchanged.`)}catch(e){status('Import failed: '+e.message)}finally{$('watchImport').disabled=false}});
-$('watchClear').addEventListener('click',()=>{if(!confirm('Remove imported Apple Health activity from this browser? Your manually logged DailyForm workouts will stay.'))return;localStorage.removeItem(KEY);$('watchDay').value='';render();status('Imported watch data removed.')});$('watchDay').addEventListener('change',render);render();
+ $('watchImport').disabled=true;status('Reading Apple Health export locally… this may take a moment.');await new Promise(r=>setTimeout(r,30));try{const xml=/\.zip$/i.test(file.name)?await unzip(file):await file.text();const data=aggregate(xml);const json=JSON.stringify(data);try{DailyFormStorage.setItem(KEY,json)}catch{throw Error('Not enough browser storage for this export. Existing watch data was not changed.')} $('watchDay').value='';render();status(`Imported ${fmt(data.count)} supported records. Previous watch import replaced; manual DailyForm workouts unchanged.`)}catch(e){status('Import failed: '+e.message)}finally{$('watchImport').disabled=false}});
+$('watchClear').addEventListener('click',()=>{if(!confirm('Remove imported Apple Health activity from this browser? Your manually logged DailyForm workouts will stay.'))return;DailyFormStorage.removeItem(KEY);$('watchDay').value='';render();status('Imported watch data removed.')});$('watchDay').addEventListener('change',render);render();
 })();

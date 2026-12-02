@@ -3,7 +3,7 @@
 'use strict';
 const KEY='dailyform-phase20-v1', $=id=>document.getElementById(id);
 const initial={targets:{calories:0,protein:0,carbs:0,fat:0,water:0},nutrition:{},measurements:{}};
-function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||'{}');return {targets:{...initial.targets,...(v.targets&&typeof v.targets==='object'&&!Array.isArray(v.targets)?v.targets:{})},nutrition:v.nutrition&&typeof v.nutrition==='object'&&!Array.isArray(v.nutrition)?v.nutrition:{},measurements:v.measurements&&typeof v.measurements==='object'&&!Array.isArray(v.measurements)?v.measurements:{}}}catch{return structuredClone(initial)}}
+function load(){try{const v=JSON.parse(DailyFormStorage.getItem(KEY)||'{}');return {targets:{...initial.targets,...(v.targets&&typeof v.targets==='object'&&!Array.isArray(v.targets)?v.targets:{})},nutrition:v.nutrition&&typeof v.nutrition==='object'&&!Array.isArray(v.nutrition)?v.nutrition:{},measurements:v.measurements&&typeof v.measurements==='object'&&!Array.isArray(v.measurements)?v.measurements:{}}}catch{return structuredClone(initial)}}
 let data=load();
 let editingIndex=null;
 const fmt=n=>Number(n||0).toLocaleString(undefined,{maximumFractionDigits:1});

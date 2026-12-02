@@ -1,9 +1,9 @@
-/* DailyForm v9 unified strength builder. Existing localStorage keys and records remain intact. */
+/* DailyForm v9 unified strength builder. Existing DailyFormStorage keys and records remain intact. */
 (()=>{'use strict';
 const $=id=>document.getElementById(id), KEY='dailyform-phase12-v1', LEGACY='dailyform-workouts-v1', META='dailyform-unified-v1';
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||'null')??fallback}catch{return fallback}};
-const save=(key,obj)=>{try{const value=JSON.stringify(obj);localStorage.setItem(key,value);return localStorage.getItem(key)===value}catch{return false}};
+const read=(key,fallback)=>{try{return JSON.parse(DailyFormStorage.getItem(key)||'null')??fallback}catch{return fallback}};
+const save=(key,obj)=>{try{const value=JSON.stringify(obj);DailyFormStorage.setItem(key,value);return DailyFormStorage.getItem(key)===value}catch{return false}};
 const clone=obj=>JSON.parse(JSON.stringify(obj));
 const notice=msg=>{$('unifiedFeedback').textContent=msg};
 let meta=read(META,{imported:{},autoStrength:{},draft:''});if(!meta||typeof meta!=='object')meta={imported:{},draft:''};if(!meta.imported||typeof meta.imported!=='object')meta.imported={};if(!meta.autoStrength||typeof meta.autoStrength!=='object')meta.autoStrength={};
@@ -16,7 +16,7 @@ const validDay=()=>day()<=dateKey(new Date());
 function writeSets(fn){
  if(!validDay()){notice('Choose today or a previous date to edit sets.');return false;}
  const obj=phase(),key=day(),arr=Array.isArray(obj.sets[key])?obj.sets[key]:[];
- const before=localStorage.getItem(KEY),beforeLegacy=localStorage.getItem(LEGACY),beforeMeta=localStorage.getItem(META);
+ const before=DailyFormStorage.getItem(KEY),beforeLegacy=DailyFormStorage.getItem(LEGACY),beforeMeta=DailyFormStorage.getItem(META);
  const wasAuto=Boolean(meta.autoStrength?.[key]);
  obj.sets[key]=arr;fn(arr);
  if(!arr.length)delete obj.sets[key];
@@ -38,7 +38,7 @@ function writeSets(fn){
  const ok=save(KEY,obj)&&(!needsLegacy||save(LEGACY,legacyData))&&save(META,meta);
  if(!ok){
    for(const [k,v] of [[KEY,before],[LEGACY,beforeLegacy],[META,beforeMeta]]){
-     try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch{}
+     try{if(v===null)DailyFormStorage.removeItem(k);else DailyFormStorage.setItem(k,v)}catch{}
    }
    notice('Save failed. Previous records were restored where possible. Export a backup and check browser storage.');return false;
  }

@@ -2,7 +2,7 @@
 (()=>{'use strict';
 const KEY='dailyform-phase21-v1', $=id=>document.getElementById(id);
 const examples=[['Banana, medium',105,1.3,27,0.4],['Egg, large',72,6.3,0.4,4.8],['Rolled oats, dry 40 g',150,5,27,3],['Plain Greek yogurt, 170 g',100,17,6,0],['Cooked chicken breast, 100 g',165,31,0,3.6],['Cooked white rice, 100 g',130,2.7,28.2,0.3],['Broccoli, 100 g',35,2.4,7.2,0.4]].map(([name,calories,protein,carbs,fat],i)=>({id:'sample-'+i,name,calories,protein,carbs,fat,type:'example'}));
-function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||'{}');return {custom:Array.isArray(v.custom)?v.custom:[],favorites:Array.isArray(v.favorites)?v.favorites:[]}}catch{return {custom:[],favorites:[]}}}
+function load(){try{const v=JSON.parse(DailyFormStorage.getItem(KEY)||'{}');return {custom:Array.isArray(v.custom)?v.custom:[],favorites:Array.isArray(v.favorites)?v.favorites:[]}}catch{return {custom:[],favorites:[]}}}
 let state=load();const esc=v=>escapeHTML(String(v));const fmt=v=>Number(v||0).toLocaleString(undefined,{maximumFractionDigits:1});
 function save(next){if(!storeVerified(KEY,next)){$('p21Feedback').textContent='Save failed. Check storage availability.';return false}state=next;return true}
 const clean=(v,max)=>{if(v==='')return 0;const n=Number(v);return Number.isFinite(n)&&n>=0&&n<=max?n:null};

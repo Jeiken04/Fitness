@@ -10,14 +10,14 @@ function dateKey(date) {
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
 function loadRecords() {
-  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
+  try { return JSON.parse(DailyFormStorage.getItem(STORAGE_KEY) || '{}'); }
   catch { return {}; }
 }
 function storeVerified(key, data) {
   try {
     const payload = JSON.stringify(data);
-    localStorage.setItem(key, payload);
-    if (localStorage.getItem(key) !== payload) throw new Error('Storage verification failed');
+    DailyFormStorage.setItem(key, payload);
+    if (DailyFormStorage.getItem(key) !== payload) throw new Error('Storage verification failed');
     return true;
   } catch (error) {
     const message = 'Unable to save on this device. Open the app from its HTTPS website in a normal browser tab, check browser storage permissions and available space, then try again.';
@@ -211,7 +211,7 @@ document.getElementById('calendarGrid').addEventListener('click',e=>{
 
 // Separate weight-loss data store; existing workout records are unchanged.
 const WEIGHT_KEY='dailyform-weight-v1';
-function loadWeight(){try{const value=JSON.parse(localStorage.getItem(WEIGHT_KEY)||'{}');return {start:value.start||null,goal:value.goal||null,unit:value.unit==='kg'?'kg':'lb',entries:value.entries||{}};}catch{return {start:null,goal:null,unit:'lb',entries:{}};}}
+function loadWeight(){try{const value=JSON.parse(DailyFormStorage.getItem(WEIGHT_KEY)||'{}');return {start:value.start||null,goal:value.goal||null,unit:value.unit==='kg'?'kg':'lb',entries:value.entries||{}};}catch{return {start:null,goal:null,unit:'lb',entries:{}};}}
 let weightData=loadWeight();
 function persistWeight(){return storeVerified(WEIGHT_KEY,weightData);}
 function weightNotice(message){document.getElementById('weightMessage').textContent=message;}

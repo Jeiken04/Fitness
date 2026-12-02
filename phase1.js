@@ -3,7 +3,7 @@
 'use strict';
 const TEMPLATES_KEY='dailyform-templates-v1';
 const $=id=>document.getElementById(id);
-const getTemplates=()=>{try{const v=JSON.parse(localStorage.getItem(TEMPLATES_KEY)||'[]');return Array.isArray(v)?v:[]}catch{return []}};
+const getTemplates=()=>{try{const v=JSON.parse(DailyFormStorage.getItem(TEMPLATES_KEY)||'[]');return Array.isArray(v)?v:[]}catch{return []}};
 let templates=getTemplates();
 const saveTemplates=()=>storeVerified(TEMPLATES_KEY,templates);
 const notice=(id,message)=>{if($(id))$(id).textContent=message};
@@ -39,8 +39,8 @@ $('templateList').addEventListener('click',e=>{
 });
 function strengthProgress(){
  const all=[];
- const detailed=(()=>{try{return JSON.parse(localStorage.getItem('dailyform-phase12-v1')||'{}').sets||{}}catch{return {}}})();
- const markers=(()=>{try{return JSON.parse(localStorage.getItem('dailyform-unified-v1','dailyform-phase20-v1')||'{}').imported||{}}catch{return {}}})();
+ const detailed=(()=>{try{return JSON.parse(DailyFormStorage.getItem('dailyform-phase12-v1')||'{}').sets||{}}catch{return {}}})();
+ const markers=(()=>{try{return JSON.parse(DailyFormStorage.getItem('dailyform-unified-v1','dailyform-phase20-v1')||'{}').imported||{}}catch{return {}}})();
  Object.entries(records).forEach(([date,day])=>{if(!Array.isArray(day?.exercises))return;day.exercises.forEach((e,i)=>{if(e.type==='strength'&&e.name&&n(e.weight)>0&&markers[date+'|'+i]!==JSON.stringify(e))all.push({...e,date})})});
  Object.entries(detailed).forEach(([date,sets])=>{if(!Array.isArray(sets))return;sets.forEach(s=>{if(s?.done&&s.exercise&&n(s.weight)>0&&n(s.reps)>0)all.push({name:s.exercise,weight:s.weight,reps:s.reps,sets:1,date})})});
  const names=[...new Set(all.map(e=>e.name.trim()))].sort((a,b)=>a.localeCompare(b));
@@ -70,7 +70,7 @@ function cardioProgress(){
 
 function backup(){
  const keys=[STORAGE_KEY,WEIGHT_KEY,TEMPLATES_KEY,'dailyform-exercise-drafts-v1','dailyform-timer-preferences-v1','dailyform-phase12-v1','dailyform-unified-v1','dailyform-phase20-v1','dailyform-phase21-v1','dailyform-phase22-v1','dailyform-watch-activity-v1','dailyform-boxing-studio-v1','dailyform-boxing-programs-v1'];const data={format:'dailyform-backup',version:1,exportedAt:new Date().toISOString(),storage:{}};
- keys.forEach(key=>{const value=localStorage.getItem(key);if(value!==null){try{data.storage[key]=JSON.parse(value)}catch{throw Error('Cannot safely export: stored data for '+key+' is not valid JSON. Your original data was not changed.')}}});
+ keys.forEach(key=>{const value=DailyFormStorage.getItem(key);if(value!==null){try{data.storage[key]=JSON.parse(value)}catch{throw Error('Cannot safely export: stored data for '+key+' is not valid JSON. Your original data was not changed.')}}});
  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`dailyform-backup-${dateKey(new Date())}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 $('exportBackup').addEventListener('click',()=>{try{backup();notice('backupFeedback','Backup downloaded. Keep it somewhere safe.')}catch(err){notice('backupFeedback','Backup failed: '+err.message)}});
@@ -84,7 +84,7 @@ $('importBackup').addEventListener('change',async e=>{
   const items=DailyFormBackupSecurity.validate(obj,allowed);
   const preview=items.map(([key,value])=>key+': '+(Array.isArray(value)?value.length:Object.keys(value).length)+' entries').join('\n');
   if(!confirm('Restore '+items.length+' data categories from '+(obj.exportedAt||'an undated backup')+'?\n\n'+preview+'\n\nMatching categories on this device will be replaced. Export your current data first.'))return;
-  DailyFormBackupSecurity.restore(localStorage,items);
+  DailyFormBackupSecurity.restore(DailyFormStorage,items);
   notice('backupFeedback','Backup restored. Reloading…');location.reload();
  }catch(err){notice('backupFeedback','Import failed: '+err.message)}finally{e.target.value=''}
 });

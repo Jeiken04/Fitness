@@ -64,7 +64,7 @@ recipes.push(
 const alias={'chicken':'chicken breast','chicken breasts':'chicken breast','egg':'eggs','rolled oats':'oats','oatmeal':'oats','brown rice':'rice','white rice':'rice','black beans':'beans','kidney beans':'beans','strawberries':'berries','blueberries':'berries','potato':'potatoes','tomatoes':'tomato','yoghurt':'greek yogurt','greek yoghurt':'greek yogurt'};
 const norm=s=>alias[String(s).toLowerCase().trim()]||String(s).toLowerCase().trim();
 const fresh=()=>({pantry:[],settings:{days:7,people:1,meals:3,diet:'all',avoidDairy:false,avoidGluten:false,avoidNuts:false,useTargets:true},plan:[],checked:[],customRecipes:[],extraGroceries:[]});
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d||typeof d!=='object'||Array.isArray(d))return fresh();return {...fresh(),...d,pantry:Array.isArray(d.pantry)?d.pantry:[],plan:Array.isArray(d.plan)?d.plan:[],checked:Array.isArray(d.checked)?d.checked:[],customRecipes:Array.isArray(d.customRecipes)?d.customRecipes:[],extraGroceries:Array.isArray(d.extraGroceries)?d.extraGroceries:[],settings:{...fresh().settings,...d.settings}}}catch{return fresh()}}
+function load(){try{const d=JSON.parse(DailyFormStorage.getItem(KEY)||'null');if(!d||typeof d!=='object'||Array.isArray(d))return fresh();return {...fresh(),...d,pantry:Array.isArray(d.pantry)?d.pantry:[],plan:Array.isArray(d.plan)?d.plan:[],checked:Array.isArray(d.checked)?d.checked:[],customRecipes:Array.isArray(d.customRecipes)?d.customRecipes:[],extraGroceries:Array.isArray(d.extraGroceries)?d.extraGroceries:[],settings:{...fresh().settings,...d.settings}}}catch{return fresh()}}
 let state=load();
 const allRecipes=()=>recipes.concat(state.customRecipes.filter(r=>r&&typeof r.name==='string'&&r.ingredients&&typeof r.ingredients==='object'));
 const getRecipe=i=>allRecipes()[i];
@@ -119,7 +119,7 @@ function category(n){if(/chicken|turkey|beef|salmon|tuna|tofu|eggs/.test(n))retu
 // Conservative ingredient screening: unknown/custom ingredient names are not certified allergen-safe.
 const allergenPatterns={dairy:/milk|cheese|yogurt|butter|cream|whey|casein|ghee|paneer/i,gluten:/bread|pasta|tortilla|flour|couscous|bulgur|barley|rye|seitan|noodle|oats/i,nuts:/peanut|almond|cashew|walnut|pecan|pistachio|hazelnut|nut butter|pesto/i};
 function permitted(r,settings=state.settings){if(settings.diet==='vegetarian'&&!r.vegetarian)return false;const names=Object.keys(r.ingredients).join(' | ');return !((settings.avoidDairy&&allergenPatterns.dairy.test(names))||(settings.avoidGluten&&allergenPatterns.gluten.test(names))||(settings.avoidNuts&&allergenPatterns.nuts.test(names)))}
-function targets(){try{const t=JSON.parse(localStorage.getItem('dailyform-phase20-v1')||'{}').targets||{};return Object.fromEntries(['calories','protein','carbs','fat'].map(k=>[k,Math.max(0,Number(t[k])||0)]))}catch{return {calories:0,protein:0,carbs:0,fat:0}}}
+function targets(){try{const t=JSON.parse(DailyFormStorage.getItem('dailyform-phase20-v1')||'{}').targets||{};return Object.fromEntries(['calories','protein','carbs','fat'].map(k=>[k,Math.max(0,Number(t[k])||0)]))}catch{return {calories:0,protein:0,carbs:0,fat:0}}}
 const portion=x=>Number.isFinite(Number(x))&&Number(x)>0?Number(x):1;
 const nutrients=(r,p=1)=>Object.fromEntries(['cal','protein','carbs','fat'].map(k=>[k,(Number(r?.[k])||0)*p]));
 function planTotals(items){return items.reduce((t,x)=>{const n=nutrients(getRecipe(x.recipe),portion(x.portions));for(const k of Object.keys(t))t[k]+=n[k];return t},{cal:0,protein:0,carbs:0,fat:0})}
